@@ -62,8 +62,8 @@ Consulte a [documentação da Z.PAY](https://zpaysolution.com/docs/) e o [SDK Py
 Clone o projeto público. Se estiver com os arquivos em mãos, abra a pasta do projeto e comece pelo comando `cp`.
 
 ```bash
-git clone https://github.com/williamsimass/ZPay-Telegram-Store.git
-cd ZPay-Telegram-Store
+git clone https://github.com/zsnoowdev/z-pay-telegramstore.git
+cd z-pay-telegramstore
 cp .env.example .env
 chmod 600 .env
 python3.11 -m venv .venv
@@ -84,7 +84,19 @@ No PowerShell, use `Copy-Item .env.example .env`, `py -3.11 -m venv .venv` e `.\
 | `DATABASE_PATH` | Caminho opcional. Por padrão, `database/orders-sandbox.sqlite3` ou `database/orders-live.sqlite3`. |
 | `HOST`, `PORT` | Endereço e porta do Uvicorn. Padrão `127.0.0.1:8000`. |
 
-O `app/products.json` vem com um pack de figurinhas e um curso de exemplo. Configure `price_cents` como inteiro em centavos de real e substitua os URLs em `example.com` pelos arquivos que você pode distribuir. Cada pedido guarda o nome, preço e link vigentes no momento da compra. O bot verifica quem é dono do pedido. O controle sobre o acesso ao arquivo depois da entrega depende da hospedagem do link.
+### Como cadastrar seus produtos
+
+Hospede cada arquivo que você quer entregar e obtenha um link HTTPS. Abra [`app/products.json`](app/products.json), que já vem com um pack de figurinhas e um curso de exemplo. Edite esses itens ou adicione novos à lista.
+
+| Campo | Como preencher |
+| --- | --- |
+| `id` | Identificador único com letras minúsculas, números ou hífens, como `curso-python`. |
+| `name` | Nome do produto que aparece no catálogo e no botão. |
+| `description` | Descrição curta que aparece junto do preço. |
+| `price_cents` | Preço em centavos. Por exemplo, `4990` equivale a R$ 49,90. |
+| `download_url` | Link HTTPS do arquivo que o comprador recebe depois da confirmação. Substitua os endereços de exemplo em `example.com`. |
+
+Depois de salvar o catálogo, reinicie o serviço e envie `/start` para conferir os itens publicados. Cada pedido guarda o nome, o preço e o link da hora da compra. O acesso ao arquivo após a entrega depende das permissões configuradas na hospedagem.
 
 ## 5. Rode o bot e o Uvicorn
 
@@ -100,7 +112,31 @@ O Uvicorn e o polling do Telegram rodam em paralelo no mesmo processo. Uma forma
 curl --fail http://127.0.0.1:8000/healthz
 ```
 
-No Telegram, envie `/start`, escolha um produto e use **Verificar status**. O comando `/pedido` lista os pedidos recentes daquela conta. Também aceita `/pedido ID` para consultar um pedido específico.
+### Comandos do bot no Telegram
+
+O código em [`app/bot.py`](app/bot.py) já associa os comandos às ações da loja. Depois que o serviço estiver rodando, experimente estes comandos na conversa privada com seu bot.
+
+| Comando | O que faz |
+| --- | --- |
+| `/start` | Mostra os produtos, os preços e um botão por item. |
+| `/pedido` | Lista os pedidos recentes da conta que enviou o comando. |
+| `/pedido ID_DO_PEDIDO` | Consulta um pedido específico da própria conta. Use o ID mostrado pelo bot. |
+
+Para exibir os atalhos no menu do Telegram, envie `/setcommands` ao BotFather, selecione seu bot e cole estas duas linhas. Esse passo é opcional. Os comandos digitados no chat funcionam assim que o serviço está ativo. Confira o [guia do BotFather](https://core.telegram.org/bots/features#edit-bots).
+
+```text
+start - Ver catálogo de produtos
+pedido - Consultar meus pedidos
+```
+
+### Como funciona uma compra
+
+1. O cliente abre a conversa privada com o bot, envia `/start` e toca no produto escolhido.
+2. O bot cria o pedido e a cobrança na Z.PAY. Em seguida, envia o QR Code, o Pix copia e cola e o botão **Verificar status**.
+3. Enquanto o pedido estiver pendente, o cliente pode consultar o andamento pelo botão ou por `/pedido`. No sandbox, o lojista simula o pagamento pelo procedimento da próxima seção.
+4. Quando a Z.PAY confirma o Pix, o bot envia o botão **Baixar produto** automaticamente na conversa do comprador. Se o pedido expirar, o cliente pode voltar ao catálogo e gerar outro pelo `/start`.
+
+Esse é o fluxo de demonstração Pix. Para vender produtos digitais dentro do Telegram, a plataforma exige [Telegram Stars](https://core.telegram.org/bots/payments-stars).
 
 ## 6. Teste o webhook com ngrok e o sandbox da Z.PAY
 
@@ -152,7 +188,7 @@ sudo apt update
 sudo apt install -y git curl ca-certificates nginx certbot python3-certbot-nginx sqlite3
 sudo useradd --system --user-group --home-dir /opt/zpay-store --shell /usr/sbin/nologin zpay-store
 sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 0755 /opt/zpay-store
-git clone https://github.com/williamsimass/ZPay-Telegram-Store.git /opt/zpay-store
+git clone https://github.com/zsnoowdev/z-pay-telegramstore.git /opt/zpay-store
 cd /opt/zpay-store
 ```
 

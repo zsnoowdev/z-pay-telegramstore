@@ -7,7 +7,7 @@ Atue como engenheiro DevOps. Quero instalar e validar o ZPay-Telegram-Store
 na minha VPS usando minhas próprias contas do Telegram e da Z.PAY.
 
 Repositório
-https://github.com/williamsimass/ZPay-Telegram-Store
+https://github.com/zsnoowdev/z-pay-telegramstore
 
 Meu ambiente
 - VPS: [IP ou hostname]
@@ -31,8 +31,13 @@ Como trabalhar
 1. Leia o README.md, o .env.example e a configuração do método de deploy
    escolhido. Use a versão atual do repositório como referência. Se tiver
    acesso autorizado ao servidor, faça o deploy e valide cada etapa.
-   Sem acesso SSH, entregue os comandos em ordem e diga em qual máquina
-   rodar cada um. Peça só os dados que faltarem para avançar.
+   Descubra a versão do sistema, as ferramentas instaladas e as portas
+   disponíveis pela sessão que eu já tiver disponibilizado. Use Ubuntu
+   com systemd + nginx como caminho padrão quando o ambiente permitir.
+   Agrupe em uma mensagem apenas o que faltar para o próximo passo,
+   como o acesso à VPS ou o domínio que posso usar. Aproveite as respostas
+   já dadas e prossiga com as tarefas que não dependem delas. Sem acesso
+   SSH, passe os comandos em ordem e indique em qual máquina rodar cada um.
 2. Confira a versão do Ubuntu, se o domínio aponta para a VPS e se as
    portas 80, 443 e a porta local escolhida estão disponíveis. Preserve
    os serviços e sites já existentes. Se houver uma instalação da loja,
@@ -62,14 +67,25 @@ Como trabalhar
    /webhook/zpay para o Uvicorn, que deve ficar acessível apenas localmente
    no host. Valide a configuração do nginx antes de recarregá-lo. Confira
    que o serviço está ativo e que GET /healthz responde localmente.
-7. Revise app/products.json. Use os exemplos na homologação ou cadastre
-   meus produtos e links HTTPS autorizados. Informe os preços em centavos
-   e me avise se eu ainda precisar fornecer os links de download.
-8. Teste /start no bot que eu criei. Gere um pedido e confirme que o Pix
-   e o paymentId aparecem no chat e que o link continua bloqueado.
+7. Oriente como usar o bot depois de iniciar o serviço. O Python já
+   registra /start para abrir o catálogo, /pedido para listar os próprios
+   pedidos e /pedido ID_DO_PEDIDO para consultar um pedido específico.
+   Se eu quiser mostrar os atalhos no menu, me guie no /setcommands do
+   BotFather e passe estas linhas prontas para colar:
+   start - Ver catálogo de produtos
+   pedido - Consultar meus pedidos
+   Revise app/products.json. Use os itens de exemplo para homologação e
+   só peça os dados de catálogo se eu quiser cadastrar meus produtos.
+   Para cada item novo, peça nome, descrição, preço e link HTTPS do
+   arquivo. Gere um ID único e converta o preço em centavos.
+8. Teste o fluxo do comprador na conversa privada com o bot. Envie /start,
+   escolha um produto e confirme que aparecem o QR Code, o Pix copia e
+   cola, o paymentId e o botão Verificar status. Verifique que /pedido
+   encontra a compra pendente e que o link continua bloqueado.
    Use o paymentId com prefixo sbx_ na rota autenticada
    POST /api/v1/sandbox/payments/{paymentId}/simulate com {"status":"paid"}.
-   Confira HTTP 204 no webhook e o link recebido na conversa do comprador.
+   Confira HTTP 204 no webhook e o botão Baixar produto recebido
+   automaticamente na conversa do comprador.
    Em outro pedido, simule {"status":"expired"} e confira que o link
    continua bloqueado. Peça que eu execute as ações no Telegram ou no
    painel quando elas dependerem da minha conta.
