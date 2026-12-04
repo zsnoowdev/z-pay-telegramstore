@@ -3,6 +3,7 @@
 ```text
 ZPay-Telegram-Store/
 ├── README.md
+├── PromptIA.MD
 ├── LICENSE
 ├── .env.example
 ├── .gitignore
@@ -140,6 +141,8 @@ No modo `live`, cadastre `https://seu-dominio/webhook/zpay` em **Dashboard → W
 
 ## 7. Deploy no Ubuntu 22.04 com systemd e nginx
 
+Se você quiser ajuda de uma IA para instalar o projeto na sua VPS, copie o prompt do [PromptIA.MD](PromptIA.MD).
+
 ### Serviço da aplicação
 
 Instale Git, nginx e Certbot. Disponibilize Python 3.11 antes de criar o serviço. Se ele ainda não estiver instalado, siga a [instalação do uv](https://docs.astral.sh/uv/getting-started/installation/) como seu usuário de implantação e use os comandos abaixo para instalar o Python.
@@ -254,22 +257,7 @@ curl --fail http://127.0.0.1:8000/healthz
 
 O serviço sobe em um contêiner sem acesso de root, com o catálogo montado em modo leitura e o SQLite em um volume persistente. A porta do host fica restrita a `127.0.0.1`. Para trocar de porta, edite `PORT` no `.env` e recrie o serviço. O Compose define o caminho do banco dentro do volume conforme `ZPAY_MODE`. Para servir a rota na VPS, use o mesmo nginx e HTTPS da etapa anterior. Escolha entre rodar o serviço pelo systemd ou pelo Docker Compose.
 
-## 9. Publique no GitHub
-
-Crie um repositório vazio chamado `ZPay-Telegram-Store` no GitHub, sem gerar README ou licença no site. Na pasta do projeto, execute os comandos abaixo. Substitua `SEU_USUARIO` pela conta ou organização proprietária.
-
-```bash
-git init -b main
-git add .
-git status --short
-git commit -m "Cria a loja Telegram com integração Pix Z.PAY"
-git remote add origin https://github.com/SEU_USUARIO/ZPay-Telegram-Store.git
-git push -u origin main
-```
-
-Confira os arquivos listados por `git status --short` antes do commit. O `.gitignore` exclui o `.env`, os bancos e os ambientes virtuais.
-
-## 10. Testes, contribuições e licença
+## 9. Testes, contribuições e licença
 
 Com as dependências instaladas, execute `python -m unittest discover -s tests -v`. Os testes usam SQLite temporário, segredos de teste e respostas simuladas dos provedores.
 
