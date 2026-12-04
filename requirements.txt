@@ -1,0 +1,7 @@
+fastapi==0.165.1
+python-telegram-bot==22.8
+python-dotenv==1.2.4
+qrcode[pil]==8.2
+pillow==13.0.0
+uvicorn==0.55.0
+zpay-sdk @ https://github.com/Felix404snow/zpay-sdk-python/releases/download/v0.1.0/zpay_sdk-0.1.0-py3-none-any.whl

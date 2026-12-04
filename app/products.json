@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pack-figurinhas",
+    "name": "Pack de Figurinhas",
+    "description": "Coleção digital de figurinhas em arquivos PNG.",
+    "price_cents": 990,
+    "download_url": "https://example.com/downloads/pack-figurinhas.zip"
+  },
+  {
+    "id": "curso-python",
+    "name": "Curso de Python para Iniciantes",
+    "description": "Aulas introdutórias e exercícios para praticar Python.",
+    "price_cents": 4990,
+    "download_url": "https://example.com/downloads/curso-python.zip"
+  }
+]
